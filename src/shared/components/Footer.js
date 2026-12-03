@@ -30,7 +30,7 @@ export default function Footer() {
           {/* Brand */}
           <div className="col-span-2 lg:col-span-2">
             <div className="mb-6">
-              <Logo alt={APP_CONFIG.name} className="w-36" />
+              <Logo alt={APP_CONFIG.name} className="w-40" />
             </div>
             <p className="text-text-muted mb-6 max-w-sm font-light">
               The unified interface for modern AI infrastructure. Secure, observable, and scalable.

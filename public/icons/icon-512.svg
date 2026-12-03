@@ -1,4 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="64" fill="#0a0a0a"/>
-  <text x="256" y="320" font-family="Arial, sans-serif" font-size="200" font-weight="bold" fill="#ffffff" text-anchor="middle">P</text>
+<svg width="512" height="512" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="75%">
+      <stop offset="0" stop-color="#34495c"/>
+      <stop offset="1" stop-color="#09141c"/>
+    </radialGradient>
+    <linearGradient id="cu" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f1d6c8"/>
+      <stop offset="1" stop-color="#b46f53"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="14" fill="url(#bg)"/>
+  <g stroke="url(#cu)" stroke-width="2.2" stroke-linecap="round" fill="none">
+    <path d="M36 6c10 8 6 18-2 24s-6 16 4 28"/>
+    <path d="M30 6c10 8 6 18-2 24s-6 16 4 28" opacity=".75"/>
+    <path d="M24 6c10 8 6 18-2 24s-6 16 4 28" opacity=".5"/>
+    <path d="M42 6c10 8 6 18-2 24s-6 16 4 28" opacity=".9"/>
+  </g>
 </svg>

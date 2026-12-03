@@ -17,14 +17,14 @@ const SOURCES = {
 export default function Logo({ className, variant = "auto", alt = "ProAI" }) {
   if (variant !== "auto") {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={SOURCES[variant]} alt={alt} className={cn("h-auto w-auto", className)} />;
+    return <img src={SOURCES[variant]} alt={alt} className={cn("h-auto", className)} />;
   }
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={SOURCES.light} alt={alt} className={cn("h-auto w-auto dark:hidden", className)} />
+      <img src={SOURCES.light} alt={alt} className={cn("h-auto dark:hidden", className)} />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={SOURCES.dark} alt={alt} className={cn("hidden h-auto w-auto dark:block", className)} />
+      <img src={SOURCES.dark} alt={alt} className={cn("hidden h-auto dark:block", className)} />
     </>
   );
 }

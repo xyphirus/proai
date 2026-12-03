@@ -112,17 +112,10 @@ export default function Sidebar({ onClose }) {
   return (
     <>
       <aside className="flex w-72 flex-col border-r border-border-subtle bg-vibrancy backdrop-blur-xl transition-colors duration-300 min-h-full">
-        {/* Traffic lights */}
-        <div className="flex items-center gap-2 px-6 pt-5 pb-2">
-          <div className="w-3 h-3 rounded-full bg-[#FF5F56]" />
-          <div className="w-3 h-3 rounded-full bg-[#FFBD2E]" />
-          <div className="w-3 h-3 rounded-full bg-[#27C93F]" />
-        </div>
-
         {/* Logo */}
-        <div className="px-6 py-4 flex flex-col gap-2">
+        <div className="px-6 pt-7 pb-4 flex flex-col gap-2">
           <Link href="/dashboard" className="flex flex-col gap-1.5" aria-label={APP_CONFIG.name}>
-            <Logo alt={APP_CONFIG.name} className="w-40" />
+            <Logo alt={APP_CONFIG.name} className="w-44" />
             <span className="text-xs text-text-muted">v{APP_CONFIG.version}</span>
           </Link>
           {updateInfo && (
@@ -301,7 +294,7 @@ export default function Sidebar({ onClose }) {
                 computer
               </span>
               <span className="text-[13px] font-medium">9Remote</span>
-              <span className="ml-auto text-[10px] font-semibold px-1.5 py-0.5 rounded-[3px] bg-orange-500/15 text-orange-400">
+              <span className="ml-auto text-[10px] font-semibold px-1.5 py-0.5 rounded-[3px] bg-brand-500/15 text-brand-400">
                 HOT
               </span>
             </a>

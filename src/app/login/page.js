@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Card, Button, Input, Logo } from "@/shared/components";
+import { Card, Button, Input, Logo, ThemeToggle } from "@/shared/components";
 
 export default function LoginPage() {
   const [password, setPassword] = useState("");
@@ -150,22 +150,53 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-bg p-4 relative overflow-hidden">
-      {/* Faint grid background */}
-      <div className="landing-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
-      <div className="relative z-10 w-full max-w-md">
-        <div className="text-center mb-8">
-          <h1 className="mb-4 flex justify-center">
-            <Logo alt="ProAI" className="w-56" />
-          </h1>
-          <p className="text-text-muted">
-            {samlAvailable
-              ? "Sign in with SAML 2.0 Single Sign-On"
-              : oidcAvailable
-              ? "Sign in with your OIDC provider to access the dashboard"
-              : "Enter your password to access the dashboard"}
+    <div className="min-h-screen grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] bg-bg">
+      {/* Brand panel — always dark, mirrors the PROSOL artwork */}
+      <aside className="relative hidden lg:flex flex-col justify-between overflow-hidden bg-navy-900 p-12 text-white">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/brand/artwork-dark.webp"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover object-right"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-navy-900/90 via-navy-900/40 to-transparent" aria-hidden="true" />
+        <div className="relative z-10">
+          <Logo variant="dark" alt="ProAI" className="w-72" />
+        </div>
+        <div className="relative z-10 max-w-[19rem]">
+          <h2 className="text-3xl font-semibold leading-tight tracking-tight">
+            One endpoint for every AI provider.
+          </h2>
+          <p className="mt-3 text-sm leading-relaxed text-white/60">
+            Route, secure and monitor your AI traffic from a single, unified control plane.
           </p>
         </div>
+        <p className="relative z-10 text-xs tracking-wide text-white/40">
+          © {new Date().getFullYear()} PROSOL · Cyber Powerhouse
+        </p>
+      </aside>
+
+      {/* Form panel */}
+      <main className="relative flex items-center justify-center p-6 sm:p-10 overflow-hidden">
+        <div className="landing-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
+        <div className="absolute top-5 right-5 z-20">
+          <ThemeToggle variant="card" />
+        </div>
+        <div className="relative z-10 w-full max-w-md">
+          <div className="mb-8 text-center lg:text-left">
+            <h1 className="mb-6 flex justify-center lg:hidden">
+              <Logo alt="ProAI" className="w-56" />
+            </h1>
+            <h2 className="text-2xl font-semibold tracking-tight text-text-main">Welcome back</h2>
+            <p className="mt-1.5 text-sm text-text-muted">
+              {samlAvailable
+                ? "Sign in with SAML 2.0 Single Sign-On"
+                : oidcAvailable
+                ? "Sign in with your OIDC provider to access the dashboard"
+                : "Enter your password to access the dashboard"}
+            </p>
+          </div>
 
         <Card>
           {mustChange ? (
@@ -267,7 +298,8 @@ export default function LoginPage() {
           </div>
           )}
         </Card>
-      </div>
+        </div>
+      </main>
     </div>
   );
 }
