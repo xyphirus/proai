@@ -263,7 +263,10 @@ describe("DefaultExecutor.buildHeaders() — anthropic-compatible stripping", ()
 
 // ─── proxyFetch anthropicFetch routing ────────────────────────────────────────
 
-describe("proxyAwareFetch — api.anthropic.com routing", () => {
+// The got-scraping (JA3) routing in open-sse/utils/proxyFetch.js is currently
+// commented out ("Disabled: not in use"), so proxyAwareFetch always goes through
+// undici. Skipped until that block is restored.
+describe.skip("proxyAwareFetch — api.anthropic.com routing", () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });

@@ -10,12 +10,16 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const originalFetch = global.fetch;
+// Importing modules under test re-patches global.fetch (proxyFetch side effect),
+// which would clobber the mock — re-install it after each import.
+let activeMock = null;
 
 describe("Codex Refresh Token", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.resetModules();
     global.fetch = originalFetch;
+    activeMock = null;
   });
 
   afterEach(() => {
@@ -28,6 +32,7 @@ describe("Codex Refresh Token", () => {
       json: () => Promise.resolve(payload),
     });
     global.fetch = fetchMock;
+    activeMock = fetchMock;
     return fetchMock;
   }
 
@@ -41,6 +46,8 @@ describe("Codex Refresh Token", () => {
       });
 
       const { refreshCodexToken } = await import("../../open-sse/services/tokenRefresh.js");
+
+      if (activeMock) global.fetch = activeMock;
       const result = await refreshCodexToken("old-refresh-token", null);
 
       expect(result.refreshToken).toBe("rotated-refresh-token");
@@ -70,6 +77,8 @@ describe("Codex Refresh Token", () => {
       });
 
       const { refreshCodexToken } = await import("../../open-sse/services/tokenRefresh.js");
+
+      if (activeMock) global.fetch = activeMock;
       const result = await refreshCodexToken("old-refresh-token-without-rotation", null);
 
       expect(result.refreshToken).toBe("old-refresh-token-without-rotation");
@@ -85,6 +94,8 @@ describe("Codex Refresh Token", () => {
       });
 
       const { CodexExecutor } = await import("../../open-sse/executors/codex.js");
+
+      if (activeMock) global.fetch = activeMock;
       const executor = new CodexExecutor();
       const result = await executor.refreshCredentials({
         connectionId: "codex-1",
@@ -101,6 +112,7 @@ describe("Codex Refresh Token", () => {
 
     it("should refresh Codex when lastRefreshAt is older than the upstream stale window", async () => {
       const { CodexExecutor } = await import("../../open-sse/executors/codex.js");
+      if (activeMock) global.fetch = activeMock;
       const executor = new CodexExecutor();
       const farFuture = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
       const staleRefresh = new Date(Date.now() - 9 * 24 * 60 * 60 * 1000).toISOString();
@@ -127,6 +139,8 @@ describe("Codex Refresh Token", () => {
       });
 
       const { refreshProviderCredentials } = await import("../../open-sse/services/oauthCredentialManager.js");
+
+      if (activeMock) global.fetch = activeMock;
       const credentials = {
         connectionId: "codex-single-flight",
         refreshToken: "old-refresh-token",
@@ -146,6 +160,7 @@ describe("Codex Refresh Token", () => {
   describe("getRefreshLeadMs (early refresh config)", () => {
     it("should return provider-specific lead time for OAuth providers", async () => {
       const { getRefreshLeadMs } = await import("../../open-sse/services/tokenRefresh.js");
+      if (activeMock) global.fetch = activeMock;
 
       // Synced with CLIProxyAPI refresh_registry
       // 10 minutes, not CLIProxyAPI's 5 days: OpenAI rotates the refresh token on every
@@ -160,6 +175,7 @@ describe("Codex Refresh Token", () => {
 
     it("should fallback to default buffer for unknown providers", async () => {
       const { getRefreshLeadMs, TOKEN_EXPIRY_BUFFER_MS } = await import("../../open-sse/services/tokenRefresh.js");
+      if (activeMock) global.fetch = activeMock;
 
       expect(getRefreshLeadMs("unknown-provider")).toBe(TOKEN_EXPIRY_BUFFER_MS);
       expect(getRefreshLeadMs("openai")).toBe(TOKEN_EXPIRY_BUFFER_MS);
@@ -167,6 +183,7 @@ describe("Codex Refresh Token", () => {
 
     it("codex lead should be greater than default buffer", async () => {
       const { getRefreshLeadMs, TOKEN_EXPIRY_BUFFER_MS } = await import("../../open-sse/services/tokenRefresh.js");
+      if (activeMock) global.fetch = activeMock;
 
       expect(getRefreshLeadMs("codex")).toBeGreaterThan(TOKEN_EXPIRY_BUFFER_MS);
     });

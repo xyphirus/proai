@@ -1,11 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 describe("xai/oauth service", () => {
+  let fetchMock;
+
   beforeEach(() => {
     vi.resetModules();
     vi.restoreAllMocks();
-    vi.stubGlobal("fetch", vi.fn());
+    fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
   });
+
+  // Importing the provider modules pulls in proxyFetch, which re-patches global.fetch;
+  // put the mock back before the code under test runs.
+  const reinstallFetch = () => vi.stubGlobal("fetch", fetchMock);
 
   it("validates discovered endpoints are https x.ai URLs", async () => {
     const { validateOAuthEndpoint } = await import("../../src/lib/oauth/services/xai.js");
@@ -73,6 +80,7 @@ describe("xai/oauth service", () => {
     });
 
     const { generateAuthData } = await import("../../src/lib/oauth/providers.js");
+    reinstallFetch();
     const data = await generateAuthData("xai", "http://127.0.0.1:56121/callback");
     const parsed = new URL(data.authUrl);
 
@@ -85,7 +93,6 @@ describe("xai/oauth service", () => {
   });
 
   it("exchanges dashboard codes against the discovered xAI token endpoint", async () => {
-    const fetchMock = fetch;
     fetchMock
       .mockResolvedValueOnce({
         ok: true,
@@ -104,6 +111,7 @@ describe("xai/oauth service", () => {
       });
 
     const { exchangeTokens } = await import("../../src/lib/oauth/providers.js");
+    reinstallFetch();
     const tokens = await exchangeTokens(
       "xai",
       "auth-code",

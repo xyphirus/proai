@@ -2,10 +2,15 @@
 // Generate the snapshot once (baseline) → after the refactor, re-running must match exactly.
 // Mocking proxyFetch + uuid-heavy executors is NOT needed here because only buildUrl/buildHeaders (pure) are called.
 import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
 import { PROVIDERS } from "../../open-sse/config/providers.js";
 import { DefaultExecutor } from "../../open-sse/executors/default.js";
 
 // Fixed (deterministic) sample credentials — do NOT use Date.now/random.
+// The app version is baked into several headers (User-Agent, X-Msh-Version, ...);
+// scrub it so the snapshots do not need regenerating on every release.
+const APP_VERSION = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")).version;
+
 const API_KEY_CRED = { apiKey: "sk-test-APIKEY", providerSpecificData: {} };
 const OAUTH_CRED = { accessToken: "tok-test-ACCESS", providerSpecificData: {} };
 const SPECIAL_CRED = {
@@ -35,6 +40,9 @@ function sanitize(headers) {
       ? v.replace(/Bearer .+/, "Bearer <TOK>")
           .replace(/sk-test-APIKEY|tok-test-ACCESS/g, "<CRED>")
           .replace(/kimi-\d{10,}/g, "kimi-<TS>")
+          .replaceAll(APP_VERSION, "<APP_VERSION>")
+          // per-request ids (e.g. codebuddy X-Conversation-* / X-Request-ID)
+          .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, "<UUID>")
       : v;
   }
   return out;

@@ -13,7 +13,7 @@
 //    attempt. When no proxy URL resolves there is nothing to try, so it
 //    reaches the trailing `return originalFetch(url, options)` and connects
 //    directly.
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/models", () => ({
   getProxyPoolById: vi.fn(),
@@ -66,6 +66,12 @@ describe("strictProxy refuses a direct connection (#4333)", () => {
       proxyAwareFetch("https://api.example.com/v1/chat", {}, { enabled: true, url: "", strictProxy: true }),
     ).rejects.toThrow(/strictProxy/);
   });
+
+  // These cases are about "no proxy configured": keep an ambient proxy from the
+  // host environment out of the picture.
+  const PROXY_ENV = ["HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"];
+  beforeEach(() => { for (const key of PROXY_ENV) vi.stubEnv(key, ""); });
+  afterEach(() => { vi.unstubAllEnvs(); });
 
   it("does not block a caller that sets strictProxy with no proxy configured", async () => {
     // The Qoder executor passes strictProxy:true to mean "do not replay this

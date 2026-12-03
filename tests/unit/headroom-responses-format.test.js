@@ -99,9 +99,17 @@ describe("compressWithHeadroom openai-responses format (#1998)", () => {
       diagnostics,
     });
 
+    // The whole conversation is never round-tripped through OpenAI messages: only the
+    // plain-text function_call_output leaf is projected (as a single tool message),
+    // so the user/function_call/reasoning items are never collapsed into a message.
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    const sent = JSON.parse(global.fetch.mock.calls[0][1].body);
+    expect(sent.messages).toEqual([
+      { role: "tool", tool_call_id: "headroom-tool-0", content: "ok" },
+    ]);
+    // The proxy answered with an unrelated user message, which must be rejected
+    // and leave body.input untouched.
     expect(data).toBeNull();
-    expect(global.fetch).not.toHaveBeenCalled();
     expect(body.input).toEqual(input);
-    expect(diagnostics.reason).toBe("skipped: openai-responses tool/reasoning input is not safe to compress");
   });
 });

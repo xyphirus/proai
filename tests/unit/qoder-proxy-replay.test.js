@@ -29,13 +29,14 @@ async function loadExecutor(fetchMock, useProxy = true) {
     vi.stubEnv(key, "");
   }
   if (useProxy) vi.stubEnv("HTTPS_PROXY", "http://proxy.test:3128");
-  // Exercise the real proxyAwareFetch: it captures fetch when imported.
-  vi.stubGlobal("fetch", fetchMock);
+  // Exercise the real proxyAwareFetch: its transport is undici's fetch, so mock that.
+  vi.doMock("undici", async (importOriginal) => ({ ...(await importOriginal()), fetch: fetchMock }));
   const { QoderExecutor } = await import("../../open-sse/executors/qoder.js");
   return new QoderExecutor();
 }
 
 afterEach(() => {
+  vi.doUnmock("undici");
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
@@ -81,7 +82,10 @@ describe("Qoder signed inference transport", () => {
     expect(result.response.ok).toBe(true);
     await result.response.text();
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(!!fetchMock.mock.calls[0][1].dispatcher).toBe(useProxy);
+    // The direct path now also goes through a shared (non-proxy) dispatcher.
+    const dispatcher = fetchMock.mock.calls[0][1].dispatcher;
+    expect(dispatcher).toBeDefined();
+    expect(dispatcher.constructor.name === "ProxyAgent").toBe(useProxy);
   });
 
   it("preserves caller cancellation without replaying the request", async () => {
