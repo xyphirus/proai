@@ -1,5 +1,7 @@
 services:
   proai:
+    # Built from source by default; the xyphirus/proai image is only used if it has been published.
+    build: .
     image: xyphirus/proai:latest
     container_name: proai
     restart: always
