@@ -44,3 +44,4 @@ export { default as SmartPolicyModal } from "./SmartPolicyModal";
 export * from "./layouts";
 
 
+export { default as Logo } from "./Logo";
