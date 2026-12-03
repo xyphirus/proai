@@ -2,13 +2,21 @@ import fs from "node:fs";
 import path from "path";
 import os from "os";
 
-const APP_NAME = "9router";
+const APP_NAME = "proai";
 
-function defaultDir() {
+function dirFor(name) {
   if (process.platform === "win32") {
-    return path.join(process.env.APPDATA || path.join(os.homedir(), "AppData", "Roaming"), APP_NAME);
+    return path.join(process.env.APPDATA || path.join(os.homedir(), "AppData", "Roaming"), name);
   }
-  return path.join(os.homedir(), `.${APP_NAME}`);
+  return path.join(os.homedir(), `.${name}`);
+}
+
+// Backward compat: keep using the pre-rename data dir if it exists and the new one does not.
+function defaultDir() {
+  const dir = dirFor(APP_NAME);
+  const legacy = dirFor("9router");
+  if (!fs.existsSync(dir) && fs.existsSync(legacy)) return legacy;
+  return dir;
 }
 
 export function getDataDir() {
